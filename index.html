@@ -332,6 +332,12 @@ textarea:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(201,160,90,.
         <button class="btn" data-prev>← Modifier</button>
         <button class="btn primary" id="dlPdf">⤓ Télécharger la fiche (PDF)</button>
       </div>
+      <div class="card" id="codeConsole" style="max-width:720px;margin:26px auto 0;text-align:center">
+        <div class="eyebrow">Pour la console du MJ</div>
+        <p class="lead" style="margin:6px auto 12px">Dans la console <i>Des Cendres au Sang</i>, ouvrez <b>Séance zéro · La Forge</b> et collez ce code : le monde, la devise, la vocation, les Domaines, les Traits et le fief tenu y seront repris tels quels.</p>
+        <textarea id="codeTxt" readonly rows="3" style="width:100%;font:13px/1.4 monospace;padding:10px;resize:none"></textarea>
+        <div class="dl-row" style="margin-top:10px"><button class="btn" id="copyCode">Copier le code</button></div>
+      </div>
       <div class="spinner" id="spin">Gravure du parchemin…</div>
       <p class="note">Astuce : un PDF par Maison. Vous pourrez régénérer une fiche « Acte II » plus tard, quand Nagara montera Mineure puis Majeure.</p>
     </div>
@@ -504,7 +510,18 @@ function buildSheet(){
   <div class="founder"><h3>Atout fondateur</h3><p>Les dossiers secrets de Jiro Nagara sur un stock clandestin d'épice harkonnen sur Arrakis — pour quoi le Comte est mort, et l'unique carte maîtresse de la Maison.</p></div>
   <div class="s-foot"><span>Dans le sillage des Harkonnen</span><span>Système Mélange · amorce 1 jeton par agent, au pool commun</span></div>`;
  buildPlanet();
+ buildCode();
 }
+/* Code pour la console de campagne */
+function buildCode(){
+ const k={'Combat':'combat','Analyse':'analyse','Discipline':'discipline','Mobilité':'mobilite','Rhétorique':'rhetorique'};
+ const v=VOCS.find(x=>x.id===S.voc);const fixed=["Lignée acculée","Le loup ne meurt pas"];if(v)fixed.push(v.trait);
+ const opt=S.traits.find(t=>!fixed.includes(t))||'';
+ const o={w:S.world,m:S.motto||"Le loup ne meurt pas.",e:S.env,t:S.wtraits,i:S.installs.find(x=>x!==DONJON)||'',v:S.voc,d:Object.fromEntries(Object.entries(S.dom).map(([a,b])=>[k[a],b])),o:opt};
+ const b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ $('#codeTxt').value='NAGARA1.'+b;
+}
+$('#copyCode').onclick=()=>{const t=$('#codeTxt');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{$('#copyCode').textContent='Code copié';},()=>{document.execCommand('copy');$('#copyCode').textContent='Code copié';});};
 
 const ENV_DESC={
  forge:"un monde-forge au ciel d'ardoise, dont les fonderies ne s'éteignent jamais",
